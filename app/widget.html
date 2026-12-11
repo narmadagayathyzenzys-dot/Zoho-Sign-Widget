@@ -1,9 +1,884 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="UTF-8">
-  </head>
-  <body>
-    <h2>This is a sample Widget built using Zoho Extension toolkit.</h2>
-  </body>
-</html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://static.zohocdn.com/creator/widgets/version/2.0/widgetsdk-min.js"></script>
+<!-- CreatePay onboarding: paste this whole block into a Creator HTML snippet -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ===== CREATEPAY BRANDING: swap these for your brand values ===== */
+  :root {
+    --brand: #111111;
+    /* primary: buttons, active step (matches the black CreatePay logo) */
+    --brand-dark: #333333;
+    --brand-tint: #eaf8f0;
+    --accent: #8fe2b0;
+    /* CreatePay green (Pantone 352 C) */
+    --ink: #111111;
+    --muted: #5a5a5a;
+    --line: #e1e1e1;
+    --page: #f7f7f7;
+    --card: #ffffff;
+    --ok: #12805c;
+    --err: #b42318;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+  }
+
+  body {
+    font-family: var(--font);
+    color: var(--ink);
+    background: var(--page);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+
+  header {
+    background: #000;
+    color: #fff;
+  }
+
+  .bar {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .logo {
+    height: 34px;
+    width: auto;
+    display: block;
+  }
+
+  .help {
+    font-size: 14px;
+    color: #d4d4d4;
+    text-align: right;
+  }
+
+  .help a {
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 2px solid var(--accent);
+  }
+
+  main {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 28px 20px 56px;
+  }
+
+  .stepper {
+    display: flex;
+    list-style: none;
+    margin: 0 0 22px;
+    padding: 0;
+    gap: 10px;
+    counter-reset: s;
+  }
+
+  .stepper li {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    padding-top: 10px;
+    border-top: 4px solid var(--line);
+  }
+
+  .stepper li.active {
+    color: var(--ink);
+    border-color: var(--accent);
+  }
+
+  .stepper li.done {
+    color: var(--ok);
+    border-color: var(--ok);
+  }
+
+  .stepper li.done::before {
+    content: "\2713\00a0";
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .body {
+    padding: 28px;
+  }
+
+  .step {
+    display: none;
+  }
+
+  .step.show {
+    display: block;
+  }
+
+  h1 {
+    font-size: 28px;
+    line-height: 1.2;
+    margin: 0 0 8px;
+    letter-spacing: -.01em;
+  }
+
+  h2 {
+    font-size: 18px;
+    margin: 0 0 4px;
+  }
+
+  p {
+    margin: 0 0 14px;
+  }
+
+  .lead {
+    color: var(--muted);
+    font-size: 17px;
+    max-width: 60ch;
+  }
+
+  .how {
+    list-style: none;
+    padding: 0;
+    margin: 24px 0 0;
+    display: grid;
+    gap: 14px;
+  }
+
+  .how li {
+    display: flex;
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+
+  .how .n {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #000;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+  }
+
+  .how p {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  #frame-wrap {
+    position: relative;
+    height: 640px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 16px;
+  }
+
+  #frame-wrap iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+  }
+
+  .overlay[hidden] {
+    display: none;
+  }
+
+  .spinner {
+    width: 28px;
+    height: 28px;
+    border: 3px solid var(--line);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin .9s linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .amount {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    background: var(--brand-tint);
+    border-radius: 10px;
+    padding: 20px 22px;
+    margin: 20px 0;
+  }
+
+  .amount .big {
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    color: var(--ink);
+  }
+
+  .amount .what {
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 42ch;
+  }
+
+  .check {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 15px;
+    margin: 18px 0;
+  }
+
+  .check input {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--brand);
+    flex: none;
+  }
+
+  .secure {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 14px;
+  }
+
+  .fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 16px;
+    margin: 6px 0 4px;
+  }
+
+  .fields .full {
+    grid-column: 1 / -1;
+  }
+
+  .fields label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .fields input {
+    width: 100%;
+    font: inherit;
+    font-size: 17px;
+    padding: 13px 14px;
+    border: 1px solid #bdbdbd;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+  }
+
+  .fields input:focus {
+    border-color: var(--ink);
+  }
+
+  .fields input.bad {
+    border-color: var(--err);
+  }
+
+  .brandtag {
+    float: right;
+    font-weight: 600;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  #card-error {
+    color: var(--err);
+    font-weight: 600;
+    font-size: 14px;
+    min-height: 20px;
+    margin: 8px 0 0;
+  }
+
+  .wpframe {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+    margin-top: 4px;
+  }
+
+  .wpframe-empty {
+    padding: 90px 24px;
+    text-align: center;
+    color: var(--muted);
+    background: #fafafa;
+  }
+
+  .wpframe-empty[hidden] {
+    display: none;
+  }
+
+  .retry {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    border: 1px solid #f1b8b2;
+    background: #fff5f4;
+    border-radius: 10px;
+    padding: 22px;
+  }
+
+  .retry[hidden] {
+    display: none;
+  }
+
+  .retry-icon {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--err);
+    color: #fff;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+  }
+
+  .retry h2 {
+    margin: 0 0 4px;
+  }
+
+  .retry p {
+    color: var(--muted);
+    margin: 0 0 14px;
+    max-width: 56ch;
+  }
+
+  #wp-frame {
+    width: 100%;
+    height: 470px;
+    border: 0;
+    display: block;
+  }
+
+  #wp-frame[hidden] {
+    display: none;
+  }
+
+  #pay-frame {
+    width: 100%;
+    height: 620px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-top: 16px;
+  }
+
+  .signed-note {
+    background: #e7f6ef;
+    color: var(--ok);
+    font-weight: 700;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin: 0 0 16px;
+    font-size: 15px;
+  }
+
+  .tick {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #000;
+    font-size: 34px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 16px;
+  }
+
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 16px 28px;
+    border-top: 1px solid var(--line);
+    background: #fafcfb;
+  }
+
+  #status {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  #status.ok {
+    color: var(--ok);
+    font-weight: 700;
+  }
+
+  #status.err {
+    color: var(--err);
+    font-weight: 700;
+  }
+
+  button {
+    font: inherit;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 13px 30px;
+    border-radius: 8px;
+    border: 0;
+    background: var(--brand);
+    color: #fff;
+    cursor: pointer;
+  }
+
+  button:hover:not(:disabled) {
+    background: var(--brand-dark);
+  }
+
+  button:disabled {
+    background: #bfcac6;
+    cursor: not-allowed;
+  }
+
+  button.ghost {
+    background: transparent;
+    color: var(--brand-dark);
+    padding-left: 0;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  a:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  .msg {
+    text-align: center;
+    padding: 64px 24px;
+  }
+
+  @media (max-width: 620px) {
+    .fields {
+      grid-template-columns: 1fr;
+    }
+
+    h1 {
+      font-size: 23px;
+    }
+
+    .body {
+      padding: 20px;
+    }
+
+    .foot {
+      padding: 14px 20px;
+    }
+
+    .stepper li {
+      font-size: 12px;
+    }
+
+    .help {
+      display: none;
+    }
+
+    #frame-wrap {
+      height: 560px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spinner {
+      animation-duration: 3s;
+    }
+  }
+</style>
+<header>
+  <div class="bar">
+    <a href="https://www.createpay.com"><img class="logo"
+        src="data:image/png;base64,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"
+        alt="CreatePay" width="145" height="34"></a>
+    <span class="help">Support available 24/7 &middot; <a href="https://www.createpay.com/contact-us/">Contact
+        us</a></span>
+  </div>
+</header>
+
+<main>
+  <ol class="stepper" aria-label="Progress">
+    <li id="p1" class="active">Your steps</li>
+    <li id="p2">Sign agreement</li>
+    <li id="p3">Save your card</li>
+    <li id="p4">All done</li>
+  </ol>
+
+  <section class="panel" id="panel">
+    <div class="body">
+
+      <!-- STEP 1: what to expect -->
+      <div class="step show" id="step1">
+        <h1 id="hello">Let&rsquo;s get your upgrade set up</h1>
+        <p class="lead" id="product-line">It takes about three minutes. Here is what you need to do.</p>
+        <ol class="how">
+          <li><span class="n">1</span>
+            <div>
+              <h2>Read and sign your agreement</h2>
+              <p>Your CreatePay agreement opens on the next screen. Sign it online.</p>
+            </div>
+          </li>
+          <li><span class="n">2</span>
+            <div>
+              <h2>Save your card details securely</h2>
+              <p>Enter your card details securely. This is for £0.00, so nothing is taken today.</p>
+            </div>
+          </li>
+          <li><span class="n">3</span>
+            <div>
+              <h2>We do the rest</h2>
+              <p>We confirm your upgrade and tell you exactly what happens next.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <!-- STEP 2: agreement -->
+      <div class="step" id="step2">
+        <h1>Sign your agreement</h1>
+        <p class="lead">Read your CreatePay agreement and sign where shown. Once you sign, we confirm it and take you
+          straight to the next step.</p>
+        <div id="frame-wrap">
+          <iframe id="sign-frame" title="Sign your CreatePay agreement" hidden></iframe>
+          <div class="overlay" id="overlay" role="status">
+            <div class="spinner"></div>
+            <div id="overlay-text">Loading your agreement...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: token -->
+      <div class="step" id="step3">
+        <h1>Save your card details</h1>
+        <p class="signed-note" id="signed-note" hidden>&#10003; Agreement signed. A copy has been sent to your email.
+        </p>
+        <p class="lead">Enter your card details in the secure form below. They are saved as a secure token so we can set
+          up your account.</p>
+        <div class="amount">
+          <div class="big">£0.00</div>
+          <div class="what"><strong>Nothing is charged today.</strong> We only verify and securely store your card.
+          </div>
+        </div>
+        <label class="check">
+          <input type="checkbox" id="consent">
+          <span id="consent-text">I agree that CreatePay may store my card as a secure token and use it for payments
+            under the agreement I have just signed.</span>
+        </label>
+        <div class="wpframe">
+          <div class="wpframe-empty" id="wp-empty">Tick the box above to load the secure card form.</div>
+          <iframe id="wp-frame" title="Secure card entry" hidden></iframe>
+        </div>
+        <div class="retry" id="retry" role="alert" hidden>
+          <div class="retry-icon" aria-hidden="true">!</div>
+          <div>
+            <h2 id="retry-title"></h2>
+            <p id="retry-msg"></p><button id="retry-btn">Try again</button>
+          </div>
+        </div>
+        <p id="card-error" role="alert"></p>
+        <p class="secure">The card form is provided by our payment partner and runs on their secure servers. CreatePay
+          never sees or stores your card details.</p>
+      </div>
+
+      <!-- STEP 4: thank you -->
+      <div class="step" id="step4">
+        <div class="tick" aria-hidden="true">&#10003;</div>
+        <h1>Thank you. You&rsquo;re all set.</h1>
+        <p class="lead">Your agreement is signed and your card has been saved securely. Nothing has been charged.</p>
+        <h2 style="margin-top:24px">What happens next</h2>
+        <ol class="how">
+          <!-- Edit these to match your real process -->
+          <li><span class="n">1</span>
+            <div>
+              <h2>Confirmation email</h2>
+              <p>You will receive an email with a copy of your signed agreement shortly.</p>
+            </div>
+          </li>
+          <li><span class="n">2</span>
+            <div>
+              <h2>We set up your upgrade</h2>
+              <p>Our team activates your new product, usually within one working day.</p>
+            </div>
+          </li>
+          <li><span class="n">3</span>
+            <div>
+              <h2>We stay in touch</h2>
+              <p>If we need anything else, we will contact you. You can also call us on 0000 000 0000.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+    </div>
+
+    <div class="foot" id="foot">
+      <span id="status" aria-live="polite"></span>
+      <button id="next">Next</button>
+    </div>
+  </section>
+</main>
+<footer style="border-top:1px solid var(--line);background:#fff">
+  <div class="bar" style="font-size:14px;color:var(--muted)">
+    <span>Making smart payments simple.</span>
+    <span><a href="https://www.createpay.com/privacy-policy" style="color:var(--muted)">Privacy Policy</a>
+      &nbsp;&middot;&nbsp; <a href="https://www.createpay.com/contact-us" style="color:var(--muted)">Contact
+        Us</a></span>
+  </div>
+</footer>
+
+<script>
+  /* =====================================================================
+     CONFIG: edit this block only
+     ===================================================================== */
+  const CONFIG = {
+    demo: false,  // TRUE = design preview with fake data, no backend needed. Set to false when you connect the real endpoints.
+
+    sessionEndpoint: "https://YOUR-CREATOR-API/signing-session",  // GET  -> { signUrl, status, product, price, businessName }
+    statusEndpoint: "https://YOUR-CREATOR-API/signing-status",   // GET  -> { status: pending|signed|declined|expired }
+    paymentEndpoint: "https://YOUR-CREATOR-API/payment-link",     // POST -> { url }  (creates the £0 token order; url is the hosted card page shown in the frame)
+    tokenEndpoint: "https://YOUR-CREATOR-API/token-status",     // GET  -> { status: pending|created|failed }
+
+    apiName: "get_sign_url",            // Creator Custom API link name
+    publicKey: "PASTE_PUBLIC_KEY",
+
+    signedPageOrigin: "https://YOUR-DOMAIN",   // origin of the tiny "signed.html" page Sign redirects to
+    pollEverySeconds: 4,
+    pollMaxMinutes: 30
+  };
+  /* Worldpay should send the customer back to this page's URL with
+     ?ref=<same key>&step=done  (success)  or  &step=failed  (declined / cancelled). */
+  /* ===================================================================== */
+
+  const $ = id => document.getElementById(id);
+  let q = new URLSearchParams(location.search);
+  let ref = null;   // set in init()
+  let current = 1, signed = false, tokenOk = false, pollTimer = null, started = Date.now(), sessionLoaded = false;
+
+  function setStatus(t, c) { const s = $("status"); s.textContent = t || ""; s.className = c || ""; }
+  function fatal(html) { $("panel").innerHTML = '<div class="msg">' + html + '</div>'; }
+  function mock(url) {
+    return new Promise(res => setTimeout(() => {
+      if (url.includes("signing-session")) res({ status: "pending", signUrl: "", product: "CreatePay One", price: "\u00a319.99 / month", businessName: "Demo Caf\u00e9 Ltd" });
+      else if (url.includes("signing-status")) res({ status: "pending" });
+      else if (url.includes("payment-link")) res({ url: location.pathname + "?ref=demo&step=done" });
+      else res({ status: "created" });
+    }, 400));
+  }
+  // host = "" asks for status only; otherwise a fresh one-time signing URL is also returned
+  async function callSign(host) {
+    const res = await ZOHO.CREATOR.DATA.invokeCustomApi({ api_name: CONFIG.apiName, http_method: "POST", public_key: CONFIG.publicKey, payload: { ref: ref, host: host } });
+    const d = res.result || res;
+    if (!d.status) throw new Error(d.error || "Signing service error");
+    const status = { completed: "signed", recalled: "expired", inprogress: "pending" }[d.status] || d.status;
+    return { status: status, signUrl: d.sign_url, product: d.product, businessName: d.business_name };
+  }
+  async function getJSON(url, opt) { if (CONFIG.demo) return mock(url); const r = await fetch(url, opt); if (!r.ok) throw new Error(r.status); return r.json(); }
+  const withRef = u => u + (u.includes("?") ? "&" : "?") + "ref=" + encodeURIComponent(ref);
+
+  function show(n) {
+    if (n === 2 && signed) n = 3;
+    current = n;
+    document.querySelectorAll(".step").forEach((el, i) => el.classList.toggle("show", i + 1 === n));
+    ["p1", "p2", "p3", "p4"].forEach((id, i) => { $(id).className = i + 1 < n ? "done" : (i + 1 === n ? "active" : ""); });
+    const next = $("next");
+    setStatus("");
+    $("foot").style.display = (n === 3 || n === 4) ? "none" : "flex";
+    next.disabled = false;
+    if (n === 1) next.textContent = "Next: sign agreement";
+    next.style.display = n === 2 ? "none" : "";
+    if (n === 2) { loadAgreement(); setStatus("Please read and sign the agreement above."); }
+    $("signed-note").hidden = !(n === 3 && signed);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function loadAgreement() {
+    if (sessionLoaded || signed) return;
+    sessionLoaded = true;
+    if (CONFIG.demo) {
+      const ov = $("overlay"); ov.hidden = false; ov.style.justifyContent = "flex-start"; ov.style.overflow = "auto";
+      ov.querySelector(".spinner").style.display = "none";
+      $("overlay-text").innerHTML = '<div style="max-width:620px;text-align:left"><h2>CreatePay Merchant Agreement</h2><p style="color:var(--muted)">Demo only. Your real agreement from Zoho Sign appears here.</p><p>1. Parties. This agreement is between CreatePay and the business named above.</p><p>2. Services. CreatePay provides card payment services as described in your order.</p><p>3. Fees. Fees are set out in your order summary and apply from activation.</p><p>4. Card on file. You authorise CreatePay to store your card as a secure token and use it for payments under this agreement.</p><button id="demo-sign" style="margin-top:12px">Sign agreement (demo)</button></div>';
+      $("demo-sign").onclick = () => onSigned();
+      return;
+    }
+    try {
+      const s = await callSign(location.origin);
+      if (s.status === "signed") { onSigned(); return; }
+      if (!s.signUrl) throw new Error("No signing URL");
+      const f = $("sign-frame");
+      f.onload = () => { $("overlay").hidden = true; };
+      f.src = s.signUrl; f.hidden = false;
+      pollTimer = setInterval(checkSigned, CONFIG.pollEverySeconds * 1000);
+    } catch (e) { fatal("<h2>We could not load your agreement</h2><p>Please refresh the page or call us on 0000 000 0000.</p>"); }
+  }
+
+  function onSigned() {
+    if (signed) return;
+    signed = true; clearInterval(pollTimer);
+    $("sign-frame").hidden = true;
+    const ov = $("overlay"); ov.hidden = false; ov.style.justifyContent = "center";
+    $("overlay-text").innerHTML = '<div class="tick" aria-hidden="true">&#10003;</div><h2>Agreement signed</h2><p style="color:var(--muted);margin:4px 0 0">A copy has been sent to your email. Taking you to the next step...</p>';
+    ov.querySelector(".spinner").style.display = "none";
+    setStatus("Agreement signed.", "ok");
+    if (current === 2) setTimeout(() => { if (current === 2) show(3); }, 2800);
+  }
+
+  async function checkSigned() {
+    if (signed) return;
+    if (Date.now() - started > CONFIG.pollMaxMinutes * 60000) { clearInterval(pollTimer); setStatus("This session timed out. Refresh the page to continue.", "err"); return; }
+    try {
+      const r = CONFIG.demo ? await getJSON(CONFIG.statusEndpoint) : await callSign("");
+      if (r.status === "signed") onSigned();
+      else if (r.status === "declined") { clearInterval(pollTimer); fatal("<h2>Agreement declined</h2><p>Please call us on 0000 000 0000 if this was a mistake.</p>"); }
+      else if (r.status === "expired") { clearInterval(pollTimer); fatal("<h2>This link has expired</h2><p>Please call us and we will send a new one.</p>"); }
+    } catch (e) { }
+  }
+
+  window.addEventListener("message", ev => {
+    const d = ev.data || {};
+    const fromDemoFrame = CONFIG.demo && ev.source === $("wp-frame").contentWindow;
+    if (!fromDemoFrame && ev.origin !== CONFIG.signedPageOrigin) return;   // real mode: only trust your own return page
+    if (d.signed && !CONFIG.demo) { setStatus("Confirming your signature..."); checkSigned(); setTimeout(checkSigned, 2500); }
+    if (d.tokenDone) onTokenDone();
+    if (d.tokenFailed) showFailure(d.reason || "other");
+  });
+
+  $("next").addEventListener("click", () => { if (current === 1) show(2); else if (current === 2 && signed) show(3); });
+  /* ---------- Secure card form (payment partner's hosted page inside our frame) ---------- */
+  const MOCK_FORM = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+body{margin:0;padding:22px;font-family:Arial,Helvetica,sans-serif;color:#222;background:#fff}
+h3{margin:0 0 4px;font-size:18px}.t{color:#666;font-size:13px;margin:0 0 16px}
+label{display:block;font-size:13px;font-weight:bold;margin:12px 0 5px}
+input{width:100%;box-sizing:border-box;padding:11px;border:1px solid #aaa;border-radius:3px;font-size:15px}
+.r{display:flex;gap:12px}.r div{flex:1}
+.tot{display:flex;justify-content:space-between;border-top:1px solid #ddd;margin-top:18px;padding-top:12px;font-size:14px}
+button{width:100%;margin-top:16px;padding:13px;background:#111;color:#fff;border:0;border-radius:4px;font-size:16px;font-weight:bold;cursor:pointer}
+.f{margin-top:14px;font-size:11px;color:#888;text-align:center}
+</style></head><body>
+<h3>Card details</h3><p class="t">Secure payment page</p>
+<label>Name on card</label><input placeholder="Name as shown on card">
+<label>Card number</label><input placeholder="0000 0000 0000 0000" inputmode="numeric">
+<div class="r"><div><label>Expiry date</label><input placeholder="MM/YY"></div><div><label>Security code</label><input placeholder="CVC"></div></div>
+<div class="tot"><span>Amount to pay today</span><strong>&pound;0.00</strong></div>
+<button onclick="parent.postMessage({tokenDone:true},'*')">Generate token</button>
+<div class="f"><a href="#" onclick="parent.postMessage({tokenFailed:true,reason:'timeout'},'*');return false" style="color:#777">Demo: simulate banking app timeout</a> &nbsp;|&nbsp; <a href="#" onclick="parent.postMessage({tokenFailed:true,reason:'declined'},'*');return false" style="color:#777">Demo: simulate declined card</a></div>
+<div class="f">Demo of the payment partner's hosted form. In live use this box is provided and styled by Worldpay.</div>
+<\/body><\/html>`;
+  let frameStarted = false;
+  function showCardError(m) { $("card-error").textContent = m; }
+  async function startCardFrame() {
+    if (frameStarted) return;
+    frameStarted = true; showCardError(""); $("retry").hidden = true; document.querySelector(".wpframe").style.display = "";
+    const f = $("wp-frame");
+    try {
+      if (CONFIG.demo) { await new Promise(r => setTimeout(r, 500)); f.srcdoc = MOCK_FORM; }
+      else { const r = await getJSON(withRef(CONFIG.paymentEndpoint) + (attempts ? "&retry=1" : ""), { method: "POST" }); if (!r.url) throw new Error("no url"); f.src = r.url; }
+      $("wp-empty").hidden = true; f.hidden = false;
+    } catch (e) { frameStarted = false; showCardError("We could not load the secure card form. Please untick and tick the box again, or call us on 0000 000 0000."); }
+  }
+  $("consent").addEventListener("change", () => {
+    if ($("consent").checked) { $("wp-empty").textContent = "Loading secure card form..."; startCardFrame(); }
+    else { $("retry").hidden = true; document.querySelector(".wpframe").style.display = ""; $("wp-frame").hidden = true; $("wp-empty").hidden = false; $("wp-empty").textContent = "Tick the box above to load the secure card form."; }
+    if ($("consent").checked && frameStarted && !$("wp-frame").hidden) { }
+  });
+  function onTokenDone() {
+    $("wp-frame").hidden = true; $("wp-empty").hidden = false; $("wp-empty").textContent = "Confirming your card...";
+    confirmToken(6);
+  }
+
+  /* Returning from Worldpay: confirm the token really exists before showing "done" */
+  async function confirmToken(tries) {
+    try {
+      const r = await getJSON(withRef(CONFIG.tokenEndpoint));
+      if (r.status === "created") { tokenOk = true; show(4); return; }
+      if (r.status === "failed") { showFailure(r.reason || "other"); return; }
+    } catch (e) { }
+    if (tries > 0) setTimeout(() => confirmToken(tries - 1), 2500);
+    else showFailure("unconfirmed");
+  }
+  const FAIL = {
+    timeout: ["Approval timed out", "We didn\u2019t get approval from your bank in time. Try again, then approve the request in your banking app as soon as it appears."],
+    declined: ["Card declined", "Your bank declined this card. Please check the details or try a different card."],
+    unconfirmed: ["We couldn\u2019t confirm your card yet", "We haven\u2019t had confirmation from your bank. Nothing has been charged. Please try again."],
+    other: ["We couldn\u2019t save your card", "Something went wrong and nothing has been charged. Please try again."]
+  };
+  let attempts = 0;
+  function showFailure(kind) {
+    const f = FAIL[kind] || FAIL.other;
+    attempts++; signed = true;
+    if (current !== 3) show(3);
+    $("wp-frame").hidden = true; $("wp-empty").hidden = true; frameStarted = false; document.querySelector(".wpframe").style.display = "none";
+    $("retry-title").textContent = f[0];
+    $("retry-msg").textContent = f[1] + (attempts >= 3 ? " If this keeps happening, please call us on 0000 000 0000." : "");
+    $("retry").hidden = false; $("retry-btn").focus();
+  }
+  $("retry-btn").addEventListener("click", () => {
+    $("retry").hidden = true; $("wp-empty").hidden = false; $("wp-empty").textContent = "Loading secure card form...";
+    startCardFrame();
+  });
+
+  async function init() {
+    if (!CONFIG.demo) { const p = await ZOHO.CREATOR.UTIL.getQueryParams(); q = new URLSearchParams(p); }
+    ref = q.get("ref") || (CONFIG.demo ? "demo" : null);
+    if (CONFIG.demo) { const d = document.createElement("div"); d.style.cssText = "background:#fff4d6;border:1px solid #f0d58a;border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"; const t = document.createElement("span"); t.textContent = "Design preview: demo data only. Nothing is signed, saved or charged. Do not enter a real card. The card form is a mock: click Generate token to continue, or use the grey links in the form to see a failed attempt."; const r = document.createElement("button"); r.textContent = "Start over"; r.style.cssText = "padding:8px 16px;font-size:14px;background:#111;flex:none"; r.onclick = () => location.reload(); d.append(t, r); document.querySelector("main").prepend(d); }
+    if (!ref) { fatal("<h2>This link is not valid</h2><p>Please use the link in your email or call us on 0000 000 0000.</p>"); return; }
+    try {
+      const s = CONFIG.demo ? await getJSON(CONFIG.sessionEndpoint) : await callSign("");
+      sessionLoaded = false;
+      if (s.businessName) $("hello").textContent = "Hi " + s.businessName + ", let\u2019s get your upgrade set up";
+      if (s.product) $("product-line").textContent = "Upgrading to " + s.product + ". It takes about three minutes. Here is what you need to do.";
+      if (s.status === "signed") signed = true;
+    } catch (e) { fatal("<h2>We could not load your details</h2><p>Please refresh the page or call us on 0000 000 0000.</p>"); return; }
+
+    const step = q.get("step");
+    if (step === "done") { signed = true; $("step4").classList.add("show"); show(3); confirmToken(6); }
+    else if (step === "failed") showFailure(q.get("reason") || "other");
+    else show(2);   // open straight on the agreement; use show(1) to bring back the intro
+  }
+  init();
+</script>
